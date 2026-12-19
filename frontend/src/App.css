@@ -182,3 +182,25 @@
     border-right-color: var(--border);
   }
 }
+
+
+
+/* Ligne de scan IA */
+@keyframes scanSweep {
+  0%   { top: 0%;   opacity: 0.2; }
+  15%  { opacity: 1; }
+  85%  { opacity: 1; }
+  100% { top: 100%; opacity: 0.2; }
+}
+.ai-scan-line {
+  animation: scanSweep 3.2s linear infinite;
+}
+
+/* Anneau pulsant des marqueurs */
+@keyframes markerPulse {
+  0%, 100% { transform: scale(1);    opacity: 0.9; }
+  50%      { transform: scale(1.35); opacity: 0.35; }
+}
+.marker-ring {
+  animation: markerPulse 2.2s ease-in-out infinite;
+}

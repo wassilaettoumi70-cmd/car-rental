@@ -1,3 +1,4 @@
+import Location from "./Location.jsx";
 import { useMemo, useState } from "react";
 import CarCard from "./CarCard.jsx";
 import VehicleModal from "./VehicleModal.jsx";
@@ -101,7 +102,7 @@ export default function FleetSection() {
         )}
       </section>
 
-      {/* Partie 3: <Location /> sera ajouté ici */}
+      {<Location />}
 
       <VehicleModal car={selected} onClose={() => setSelected(null)} />
     </div>
