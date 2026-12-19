@@ -1,4 +1,7 @@
+import { useState } from "react";
+import Hero3D from "./Hero3D.jsx";
 export default function Hero() {
+    const [speed, setSpeed] = useState(0);
   const onSubmit = (e) => {
     e.preventDefault();
     document.getElementById("fleet")?.scrollIntoView({ behavior: "smooth" });
@@ -9,8 +12,11 @@ export default function Hero() {
       id="hero-stage"
       className="relative min-h-screen w-full bg-deep-black overflow-hidden pt-24 pb-16 flex flex-col justify-between"
     >
-      {/* Emplacement du canvas 3D (Partie 6) */}
-      <div id="hero-3d-container" className="absolute inset-0 z-0 pointer-events-none" />
+      
+      {/* Canvas 3D */}
+      <div id="hero-3d-container" className="absolute inset-0 z-0 pointer-events-none">
+        <Hero3D onSpeedChange={setSpeed} />
+      </div> 
 
       {/* Vignette pour la lisibilité du texte */}
       <div className="absolute inset-0 z-10 pointer-events-none bg-gradient-to-b from-deep-black/80 via-deep-black/20 to-deep-black" />
@@ -30,7 +36,9 @@ export default function Hero() {
             <span className="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums">
               SCROLL TELEMETRY
             </span>
-            <span className="font-mono text-mono-sm text-soft-red tabular-nums">000 KM/H</span>
+            <span className="font-mono text-mono-sm text-soft-red tabular-nums">
+              {String(speed).padStart(3, "0")} KM/H
+            </span>
           </div>
         </div>
 
