@@ -1,6 +1,9 @@
 import { useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 
 export default function VehicleModal({ car, onClose }) {
+  const navigate = useNavigate();
+
   // Fermer avec la touche Échap + bloquer le scroll de la page
   useEffect(() => {
     if (!car) return;
@@ -21,6 +24,11 @@ export default function VehicleModal({ car, onClose }) {
     { label: "POWERTRAIN", value: car.fuel },
     { label: "CAPACITY", value: car.seats },
   ];
+
+  const goReserve = () => {
+    onClose();
+    navigate(`/reservation/${car.id}`);
+  };
 
   return (
     <div
@@ -83,9 +91,9 @@ export default function VehicleModal({ car, onClose }) {
           </div>
 
           <div className="flex flex-wrap gap-3">
-            {/* Plus tard: ce bouton ouvrira le formulaire de réservation */}
             <button
               type="button"
+              onClick={goReserve}
               className="inline-flex items-center justify-center gap-2 rounded-full bg-primary-red px-7 py-3 text-on-primary-red hover:bg-soft-red transition-colors"
             >
               <span className="font-label text-label-lg">Reserve this car</span>

@@ -3,10 +3,10 @@ import { Link } from "react-router-dom";
 import Logo from "./Logo.jsx";
 
 const links = [
-  { href: "#fleet", label: "Fleet" },
-  { href: "#location", label: "Locations" },
-  { href: "#innovation", label: "AI Innovation" },
-  { href: "#innovation", label: "360° Inspection" },
+  { href: "/#fleet", label: "Fleet" },
+  { href: "/#location", label: "Locations" },
+  { href: "/#innovation", label: "AI Innovation" },
+  { href: "/#innovation", label: "360° Inspection" },
 ];
 
 export default function Navbar() {
@@ -51,7 +51,7 @@ export default function Navbar() {
             Client Portal
           </button>
           <a
-            href="#fleet"
+            href="/#fleet"
             className="hidden sm:inline-flex items-center justify-center rounded-full bg-primary-red px-5 py-2.5 font-label text-label-lg text-on-primary-red transition-transform duration-state-change hover:scale-[1.02] hover:bg-soft-red"
           >
             Explore Cars
