@@ -5,6 +5,12 @@ export default {
   theme: {
     extend: {
       colors: {
+        ink: "#080808",
+        panel: "#1a1a1a",
+        brand: "#e5091a",
+        "brand-hover": "#c90817",
+        copper: "#ff5664",
+        muted: "#dedede",
         "primary-red": "#E50914",
         "on-primary-red": "#FFFFFF",
         "soft-red": "#FF3333",
@@ -33,6 +39,8 @@ export default {
         full: "9999px",
       },
       fontFamily: {
+        display: ['"Barlow Condensed"', '"Arial Narrow"', "sans-serif"],
+        sans: ["Manrope", "Arial", "sans-serif"],
         headline: ['"Playfair Display"', "serif"],
         title: ["Raleway", "sans-serif"],
         body: ["Raleway", "sans-serif"],
