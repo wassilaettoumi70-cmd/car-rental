@@ -37,7 +37,7 @@ export default function Navbar() {
           aria-label="AutoTrust Car Rental, accueil"
           className="inline-flex min-h-11 w-fit items-center gap-4"
         >
-          <Logo height={46} />
+          <Logo height={49} />
 
           <span className="hidden h-9 w-px bg-white/25 sm:block" aria-hidden="true" />
 

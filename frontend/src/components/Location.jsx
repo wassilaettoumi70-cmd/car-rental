@@ -12,9 +12,9 @@ export default function Location() {
         {/* Gauche: visuel + carte */}
         <div className="lg:col-span-6 relative min-h-80 flex flex-col justify-between p-6 bg-deep-black">
           <img
-            src="https://lh3.googleusercontent.com/aida/ALJJyrDboxcdcfuYUG2XIf8Mp3cWZaOtMDuK7yTQYiKUrxQ1QuYXF3854G1z9xSfUletvausE1nB6hwcu7QnbSAH9L_7K39PuAF8g4OpJUE7TnhakgaY4g8WL1mLzYLVLj20XqBrQQaxyuNBclKcwG_9lfkrIb7A6CVtm441akSvsUZ6UHdt3IxH_3fCw_0bchJUcpv2L2Hx5k5MFFsjstTVx8SSUB3u6L83lUqFHd_jiLOi08rnzZdjhdDw"
-            alt="Showroom AUTOTRUST AI"
-            className="absolute inset-0 w-full h-full object-cover opacity-55"
+            src="/location/garage.jpg"
+            alt="Garage AutoTrust à Casablanca avec Porsche 911 GT3 RS et Audi R8"
+            className="absolute inset-0 w-full h-full object-cover object-center"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-deep-black via-deep-black/45 to-transparent" />
 

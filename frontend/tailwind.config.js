@@ -39,6 +39,7 @@ export default {
         full: "9999px",
       },
       fontFamily: {
+        semi: ['"Barlow Semi Condensed"', '"Arial Narrow"', "Arial", "sans-serif"],
         display: ['"Barlow Condensed"', '"Arial Narrow"', "sans-serif"],
         sans: ["Manrope", "Arial", "sans-serif"],
         headline: ['"Playfair Display"', "serif"],

@@ -5,6 +5,7 @@ import Footer from "./components/Footer.jsx";
 import Home from "./pages/Home.jsx";
 import Reservation from "./pages/Reservation.jsx";
 import Inspection from "./pages/Inspection.jsx";
+import CarDetails from "./pages/CarDetails.jsx";
 
 // Remonte en haut à chaque changement de page, ou va à l'ancre (#fleet...)
 function ScrollManager() {
@@ -23,18 +24,24 @@ function ScrollManager() {
 }
 
 export default function App() {
+  const { pathname } = useLocation();
+
+  // Pages sans navbar ni footer
+  const bare = pathname.startsWith("/voiture/");
+
   return (
     <>
       <ScrollManager />
-      <Navbar />
+      {!bare && <Navbar />}
       <main>
         <Routes>
           <Route path="/" element={<Home />} />
+          <Route path="/voiture/:carId" element={<CarDetails />} />
           <Route path="/reservation/:carId" element={<Reservation />} />
           <Route path="/inspection/:type" element={<Inspection />} />
         </Routes>
       </main>
-      <Footer />
+      {!bare && <Footer />}
     </>
   );
 }

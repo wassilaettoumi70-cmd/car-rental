@@ -204,3 +204,33 @@
 .marker-ring {
   animation: markerPulse 2.2s ease-in-out infinite;
 }
+
+
+/* Plateforme du showroom: lumière qui tourne + voiture qui pivote doucement */
+@keyframes platformSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes carSway {
+  0%,
+  100% {
+    transform: perspective(1400px) rotateY(-8deg) translateX(-1.5%);
+  }
+  50% {
+    transform: perspective(1400px) rotateY(8deg) translateX(1.5%);
+  }
+}
+.platform-sweep {
+  animation: platformSpin 7s linear infinite;
+}
+.car-sway {
+  animation: carSway 9s ease-in-out infinite;
+  transform-origin: 50% 85%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .platform-sweep,
+  .car-sway {
+    animation: none;
+  }
+}

@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { FLEET } from "../data/fleet.js";
+import { FLEET, formatPrice } from "../data/fleet.js";
 import { useBooking } from "../context/BookingContext.jsx";
 
 const today = new Date().toISOString().slice(0, 10);
@@ -158,17 +158,16 @@ export default function Reservation() {
           {/* Récapitulatif */}
           <aside className="lg:col-span-5">
             <div className="lg:sticky lg:top-28 rounded-xl border border-dark-outline-variant bg-dark-charcoal overflow-hidden">
-              <img src={car.img} alt={`${car.brand} ${car.name}`} className="aspect-video w-full object-cover" />
-              <div className="p-6 flex flex-col gap-4">
+                <img src={car.img} alt={`${car.brand} ${car.name}`} className="aspect-video w-full bg-ink object-contain p-4" />              <div className="p-6 flex flex-col gap-4">
                 <div>
                   <span className="font-label text-label-sm text-soft-red uppercase tracking-widest">{car.category}</span>
                   <h2 className="font-headline text-headline-md mt-1">{car.brand} {car.name}</h2>
                 </div>
                 <dl className="grid grid-cols-2 gap-y-3 text-body-sm border-y border-dark-outline-variant py-4">
                   <dt className="text-dark-on-surface-variant">Prix / jour</dt>
-                  <dd className="text-right tabular-nums">${car.price}</dd>
+                  <dd className="text-right tabular-nums">{formatPrice(car.price)}</dd> 
                   <dt className="text-dark-on-surface-variant">Durée</dt>
-                  <dd className="text-right tabular-nums">{days > 0 ? `${days} jour(s)` : "—"}</dd>
+                  <dd className="text-right tabular-nums">                    {days > 0 ? formatPrice(days * car.price) : "—"}</dd>
                 </dl>
                 <div className="flex items-center justify-between">
                   <span className="font-label text-label-md text-dark-on-surface-variant uppercase">Total estimé</span>
