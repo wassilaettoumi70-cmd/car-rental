@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { FLEET, formatPrice } from "../data/fleet.js";
+import { formatPrice } from "../data/fleet.js";
+import useCars from "../hook/useCars.js";
 
 const paths = {
   car: "M5 17H3v-5l2-2 2-5h10l2 5 2 2v5h-2M5 17h14M5 17v3m14-3v3M5 10h14M7 14h1m8 0h1",
@@ -112,7 +113,8 @@ const yn = (v) => (typeof v === "boolean" ? (v ? "Oui" : "Non") : v);
 export default function CarDetails() {
   const { carId } = useParams();
   const navigate = useNavigate();
-  const car = FLEET.find((c) => c.id === carId);
+  const { cars } = useCars();
+  const car = cars.find((c) => c.id === carId);
 
   if (!car) {
     return (

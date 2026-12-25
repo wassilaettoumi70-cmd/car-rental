@@ -1,7 +1,9 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { FLEET, formatPrice } from "../data/fleet.js";
+import { formatPrice } from "../data/fleet.js";
+import useCars from "../hook/useCars.js";
 import { useBooking } from "../context/BookingContext.jsx";
+import { createReservation, apiError } from "../services/api.js";
 
 const today = new Date().toISOString().slice(0, 10);
 
@@ -26,7 +28,8 @@ export default function Reservation() {
   const { carId } = useParams();
   const navigate = useNavigate();
   const { setReservation } = useBooking();
-  const car = FLEET.find((c) => c.id === carId);
+  const { cars } = useCars();
+  const car = cars.find((c) => c.id === carId);
 
   const [form, setForm] = useState({
     fullName: "",
@@ -39,13 +42,15 @@ export default function Reservation() {
     returnDate: "",
   });
   const [errors, setErrors] = useState({});
+  const [submitting, setSubmitting] = useState(false);
+  const [serverError, setServerError] = useState("");
 
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
 
   const days = useMemo(() => {
     if (!form.pickupDate || !form.returnDate) return 0;
     const diff = new Date(form.returnDate) - new Date(form.pickupDate);
-    return diff > 0 ? Math.ceil(diff / 86400000) : 0;
+    return diff > 0 ? Math.round(diff / 86400000) : 0;
   }, [form.pickupDate, form.returnDate]);
 
   if (!car) {
@@ -74,17 +79,43 @@ export default function Reservation() {
     return Object.keys(e).length === 0;
   };
 
-  const onSubmit = (ev) => {
+  const onSubmit = async (ev) => {
     ev.preventDefault();
     if (!validate()) return;
-    setReservation({
-      car,
-      client: { ...form },
-      days,
-      total: days * car.price,
-      createdAt: new Date().toISOString(),
-    });
-    navigate("/inspection/depart");
+
+    setSubmitting(true);
+    setServerError("");
+    try {
+      const data = await createReservation({
+        carId: car.id,
+        client: {
+          fullName: form.fullName,
+          cin: form.cin,
+          licence: form.licence,
+          phone: form.phone,
+          whatsapp: form.whatsapp,
+          email: form.email,
+        },
+        pickupDate: form.pickupDate,
+        returnDate: form.returnDate,
+      });
+
+      setReservation({
+        id: data.id,
+        reference: data.reference,
+        car,
+        client: { ...form },
+        days: data.days,
+        total: data.total,
+      });
+      navigate("/inspection/depart");
+    } catch (err) {
+      const fieldErrors = err.response?.data?.errors;
+      if (fieldErrors) setErrors(fieldErrors);
+      setServerError(apiError(err));
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -95,9 +126,7 @@ export default function Reservation() {
           Retour à la flotte
         </Link>
 
-        <h1 className="font-headline text-display-md-mobile md:text-display-md mt-4">
-          Reserve your vehicle
-        </h1>
+        <h1 className="font-headline text-display-md-mobile md:text-display-md mt-4">Reserve your vehicle</h1>
         <p className="font-body text-body-md text-dark-on-surface-variant mt-2">
           Étape 1 sur 2. Étape suivante: inspection photo du véhicule avant le départ.
         </p>
@@ -142,12 +171,20 @@ export default function Reservation() {
             </Field>
 
             <div className="sm:col-span-2 pt-2">
+              {serverError && (
+                <p role="alert" className="mb-3 rounded-lg border border-soft-red/60 bg-soft-red/10 px-4 py-3 text-body-sm text-pure-white">
+                  {serverError}
+                </p>
+              )}
               <button
                 type="submit"
-                className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-primary-red px-7 py-3.5 text-on-primary-red hover:bg-soft-red transition-colors duration-state-change"
+                disabled={submitting}
+                className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-primary-red px-7 py-3.5 text-on-primary-red hover:bg-soft-red transition-colors duration-state-change disabled:cursor-wait disabled:opacity-60"
               >
-                <span className="font-label text-label-lg">Continuer vers l'inspection photo</span>
-                <span className="material-symbols-outlined text-[20px]">photo_camera</span>
+                <span className="font-label text-label-lg">
+                  {submitting ? "Enregistrement…" : "Continuer vers l'inspection photo"}
+                </span>
+                {!submitting && <span className="material-symbols-outlined text-[20px]">photo_camera</span>}
               </button>
               <p className="font-body text-body-sm text-dark-outline mt-3">
                 Vos informations servent uniquement à établir le contrat et le rapport d'inspection.
@@ -158,21 +195,26 @@ export default function Reservation() {
           {/* Récapitulatif */}
           <aside className="lg:col-span-5">
             <div className="lg:sticky lg:top-28 rounded-xl border border-dark-outline-variant bg-dark-charcoal overflow-hidden">
-                <img src={car.img} alt={`${car.brand} ${car.name}`} className="aspect-video w-full bg-ink object-contain p-4" />              <div className="p-6 flex flex-col gap-4">
+              <img
+                src={car.img}
+                alt={`${car.brand} ${car.name}`}
+                className="aspect-video w-full bg-ink object-contain p-4"
+              />
+              <div className="p-6 flex flex-col gap-4">
                 <div>
                   <span className="font-label text-label-sm text-soft-red uppercase tracking-widest">{car.category}</span>
                   <h2 className="font-headline text-headline-md mt-1">{car.brand} {car.name}</h2>
                 </div>
                 <dl className="grid grid-cols-2 gap-y-3 text-body-sm border-y border-dark-outline-variant py-4">
                   <dt className="text-dark-on-surface-variant">Prix / jour</dt>
-                  <dd className="text-right tabular-nums">{formatPrice(car.price)}</dd> 
+                  <dd className="text-right tabular-nums">{formatPrice(car.price)}</dd>
                   <dt className="text-dark-on-surface-variant">Durée</dt>
-                  <dd className="text-right tabular-nums">                    {days > 0 ? formatPrice(days * car.price) : "—"}</dd>
+                  <dd className="text-right tabular-nums">{days > 0 ? `${days} jour(s)` : "—"}</dd>
                 </dl>
                 <div className="flex items-center justify-between">
                   <span className="font-label text-label-md text-dark-on-surface-variant uppercase">Total estimé</span>
                   <span className="font-title text-title-lg tabular-nums">
-                    {days > 0 ? `$${days * car.price}` : "—"}
+                    {days > 0 ? formatPrice(days * car.price) : "—"}
                   </span>
                 </div>
               </div>

@@ -2,23 +2,40 @@ import { useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import CameraCapture from "../components/CameraCapture.jsx";
 import { useBooking } from "../context/BookingContext.jsx";
+import { saveInspection as sendInspection, apiError } from "../services/api.js";
 
 export default function Inspection() {
   const { type } = useParams(); // "depart" ou "retour"
   const { reservation, inspections, saveInspection } = useBooking();
   const [done, setDone] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
 
   if (type !== "depart" && type !== "retour") return <Navigate to="/" replace />;
-  if (!reservation) return <Navigate to="/#fleet" replace />;
+  if (!reservation?.id) return <Navigate to="/#fleet" replace />;
 
   const isDepart = type === "depart";
   const photos = inspections[type];
   const { car, client } = reservation;
 
-  const onComplete = (list) => {
-    saveInspection(type, list);
-    setDone(true);
-    window.scrollTo(0, 0);
+  const onComplete = async (list) => {
+    setSaving(true);
+    setError("");
+    try {
+      await sendInspection(
+        reservation.id,
+        type,
+        list.map(({ zoneId, label, dataUrl }) => ({ zoneId, label, dataUrl }))
+      );
+      saveInspection(type, list);
+      setDone(true);
+      window.scrollTo(0, 0);
+    } catch (err) {
+      setError(apiError(err));
+      window.scrollTo(0, 0);
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -31,8 +48,14 @@ export default function Inspection() {
           {car.brand} {car.name}
         </h1>
         <p className="font-body text-body-md text-dark-on-surface-variant mt-2">
-          Client: {client.fullName} · {reservation.days} jour(s)
+          Client: {client.fullName} · {reservation.days} jour(s) · Réf. {reservation.reference}
         </p>
+
+        {error && (
+          <p role="alert" className="mt-6 rounded-lg border border-soft-red/60 bg-soft-red/10 px-4 py-3 text-body-sm">
+            {error} Cliquez de nouveau sur « Terminer l'inspection » pour réessayer.
+          </p>
+        )}
 
         <div className="mt-10">
           {!done ? (
@@ -45,10 +68,10 @@ export default function Inspection() {
               <div className="rounded-xl border border-success/50 bg-success/10 p-5 flex items-start gap-3">
                 <span className="material-symbols-outlined text-success text-[26px]">check_circle</span>
                 <div>
-                  <h2 className="font-title text-title-lg">Inspection terminée</h2>
+                  <h2 className="font-title text-title-lg">Inspection enregistrée</h2>
                   <p className="font-body text-body-sm text-dark-on-surface-variant mt-1">
-                    {photos.length} photos enregistrées. Prochaine étape: analyse IA des dégâts, rapport PDF,
-                    envoi par WhatsApp et email.
+                    {photos.length} photos sauvegardées sur le serveur. Prochaine étape: analyse IA des dégâts,
+                    rapport PDF, envoi par WhatsApp et email.
                   </p>
                 </div>
               </div>
@@ -72,10 +95,7 @@ export default function Inspection() {
                 >
                   <span className="font-label text-label-lg">Modifier les photos</span>
                 </button>
-                <Link
-                  to="/"
-                  className="rounded-full bg-primary-red px-7 py-3 text-on-primary-red hover:bg-soft-red transition-colors"
-                >
+                <Link to="/" className="rounded-full bg-primary-red px-7 py-3 text-on-primary-red hover:bg-soft-red transition-colors">
                   <span className="font-label text-label-lg">Retour à l'accueil</span>
                 </Link>
               </div>
@@ -83,6 +103,12 @@ export default function Inspection() {
           )}
         </div>
       </div>
+
+      {saving && (
+        <div className="fixed inset-0 z-50 grid place-items-center bg-deep-black/85 backdrop-blur-sm">
+          <p className="font-title text-title-lg">Envoi des photos au serveur…</p>
+        </div>
+      )}
     </div>
   );
 }

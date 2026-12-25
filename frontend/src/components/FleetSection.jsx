@@ -1,6 +1,7 @@
 import { useNavigate, Link } from "react-router-dom";
-import { FLEET, formatPrice } from "../data/fleet.js";
+import { formatPrice } from "../data/fleet.js";
 import Location from "./Location.jsx";
+import useCars from "../hook/useCars.js";
 
 const kicker = "font-mono text-[14px] font-medium uppercase tracking-[0.19em]";
 
@@ -27,6 +28,7 @@ function CarImage({ car }) {
 
 export default function FleetSection() {
   const navigate = useNavigate();
+  const { cars } = useCars();
 
   return (
     <>
@@ -46,7 +48,8 @@ export default function FleetSection() {
             </p>
           </div>
 
-          <div className="mx-auto grid max-w-[1100px] gap-5 md:grid-cols-2">            {FLEET.map((car, i) => (
+          <div className="mx-auto grid max-w-[1100px] gap-5 md:grid-cols-2">
+            {cars.map((car, i) => (
               <article key={car.id} className="flex flex-col overflow-hidden border border-white/15 bg-panel">
                 <div className="relative overflow-hidden bg-[radial-gradient(ellipse_at_55%_50%,#35191b,#1a1a1a_72%)] px-[9%] pt-14 pb-6">
                   <span
